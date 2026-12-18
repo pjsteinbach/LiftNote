@@ -254,14 +254,23 @@
                         <option value="current">Solo sede actual</option>
                         <option value="all">Todas las sedes</option>
                     </select>
-                    <button onclick="openDateFilterModal()" id="historyDateFilterBtn" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-emerald-400 transition relative" title="Filtrar por fecha">
-                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                    <button onclick="openDateFilterModal()" id="historyDateFilterBtn" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-emerald-400 transition relative" title="Filtrar por fecha o grupo muscular">
+                        <i data-lucide="filter" class="w-4 h-4"></i>
                         <span id="dateFilterDot" class="hidden w-2 h-2 rounded-full bg-emerald-400 absolute top-1 right-1"></span>
                     </button>
                     <button onclick="exportHistoryCSV()" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-emerald-400 hover:text-emerald-300 transition" title="Exportar CSV">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                     </button>
                 </div>
+            </div>
+
+            <div id="activeDateFilterBanner" class="hidden flex items-center justify-between bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 text-xs gap-2">
+                <span class="text-emerald-300 font-medium flex items-center gap-1.5 min-w-0 truncate">
+                    <i data-lucide="filter" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span id="activeDateFilterText" class="truncate">Filtro activo</span>
+                </span>
+                <button onclick="clearDateFilter()" class="text-emerald-400 hover:text-emerald-300 font-bold text-[11px] underline shrink-0">Quitar</button>
+            </div>
             </div>
 
             <div id="activeDateFilterBanner" class="hidden flex items-center justify-between bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 text-xs">
@@ -326,41 +335,76 @@
                 <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div class="p-4 space-y-4 overflow-y-auto flex-1">
-                <div>
-                    <label class="text-xs font-semibold text-slate-400 block mb-1">Nueva Sede / Gimnasio</label>
+                <div class="space-y-2.5">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Mis Gimnasios / Sedes</label>
                     <div class="flex gap-2">
-                        <input type="text" id="newGymInput" placeholder="Ej: Sede Norte o Gimnasio Club" class="flex-1 bg-slate-950 border border-slate-800 text-sm text-white rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-emerald-500">
-                        <button onclick="addNewGym()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1 active:scale-95 transition">
-                            <i data-lucide="plus" class="w-4 h-4"></i> Agregar
-                        </button>
+                        <input type="text" id="newGymInput" placeholder="Nueva sede (ej. SportClub)..." class="flex-1 bg-slate-950 border border-slate-800 text-xs text-white rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-emerald-500">
+                        <button onclick="addNewGym()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shrink-0 active:scale-95 transition">Agregar</button>
                     </div>
-                </div>
-                <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Sedes guardadas</span>
-                    <div id="gymManageList" class="space-y-2"></div>
+                    <div id="gymManageList" class="space-y-1.5"></div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-800 space-y-2.5">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Anatomía y Respaldo Total (JSON)</span>
-                    <button onclick="closeSettingsModal(); openSubMusclesModal()" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-sky-400 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="sliders" class="w-4 h-4"></i> Personalizar Subgrupos Musculares
+                <div class="pt-3 border-t border-slate-800 space-y-2">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Subgrupos Musculares</label>
+                    <button onclick="openSubMusclesModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 font-semibold text-xs flex items-center justify-between active:scale-95 transition">
+                        <span class="flex items-center gap-2"><i data-lucide="sliders" class="w-4 h-4 text-sky-400"></i> Personalizar subgrupos</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
                     </button>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 space-y-2">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Respaldo Total (JSON)</label>
                     <div class="grid grid-cols-2 gap-2">
-                        <button onclick="exportBackup()" class="py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-emerald-400 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="download" class="w-4 h-4"></i> Exportar Backup
+                        <button onclick="exportBackup()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> Exportar
                         </button>
-                        <button onclick="document.getElementById('importBackupInput').click()" class="py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="upload" class="w-4 h-4"></i> Importar Backup
-                        </button>
+                        <label class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+                            <i data-lucide="upload" class="w-4 h-4 text-sky-400"></i> Importar
+                            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                        </label>
                     </div>
-                    <input type="file" id="importBackupInput" accept=".json" class="hidden" onchange="importBackup(event)">
-                    <p class="text-[10px] text-slate-500 text-center pt-1">
-                        LiftNote v3.1.0 • Datos técnicos: <a href="https://repdb.co" target="_blank" rel="nofollow noopener" class="text-sky-400 hover:underline">Exercise data by RepDB (repdb.co)</a>
-                    </p>
                 </div>
             </div>
-            <div class="p-4 border-t border-slate-800 flex justify-end">
-                <button onclick="closeSettingsModal()" class="w-full py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: FILTRO DE FECHAS Y GRUPO EN HISTORIAL ==================== -->
+    <div id="dateFilterModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl animate-slide-up flex flex-col">
+            <div class="px-5 pt-4 pb-3 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-white">Filtros de Historial</h3>
+                    <p class="text-xs text-slate-400">Filtra por grupo muscular, día puntual o rango</p>
+                </div>
+                <button onclick="closeDateFilterModal()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-4 space-y-4">
+                <div>
+                    <label for="filterHistoryMuscle" class="text-xs font-semibold text-slate-400 block mb-1">Grupo Muscular</label>
+                    <select id="filterHistoryMuscle" class="w-full bg-slate-950 border border-slate-800 text-white text-xs font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-500">
+                        <option value="ALL">Todos los grupos</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2" id="quickDateButtons">
+                    <button type="button" data-quick="today" onclick="applyQuickDateFilter('today')" class="quick-date-btn py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Hoy</button>
+                    <button type="button" data-quick="yesterday" onclick="applyQuickDateFilter('yesterday')" class="quick-date-btn py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Ayer</button>
+                    <button type="button" data-quick="7days" onclick="applyQuickDateFilter('7days')" class="quick-date-btn py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Última semana</button>
+                    <button type="button" data-quick="month" onclick="applyQuickDateFilter('month')" class="quick-date-btn py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Último mes</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-400 block mb-1">Desde</label>
+                        <input type="date" id="filterDateFrom" class="w-full bg-slate-950 border border-slate-800 text-white font-mono text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-400 block mb-1">Hasta</label>
+                        <input type="date" id="filterDateTo" class="w-full bg-slate-950 border border-slate-800 text-white font-mono text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-800 flex gap-3">
+                <button onclick="closeDateFilterModal()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">Cancelar</button>
+                <button onclick="applyCustomDateFilter()" class="w-2/3 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Aplicar Filtros</button>
             </div>
         </div>
     </div>
@@ -1091,6 +1135,7 @@
         let historyDateFrom = "";
         let historyDateTo = "";
         let historyQuickMode = "";
+        let historyMuscleFilter = "ALL";
 
         let heatmapDetailed = false;
         let selectedHeatmapMuscles = new Set();
@@ -1100,6 +1145,80 @@
         // ==========================================
         // 3. INICIALIZACIÓN Y PERSISTENCIA
         // ==========================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function getTierBadgeHTML(tier) {
+            const t = (tier || "B").toUpperCase();
+            const styles = {
+                S: "bg-amber-400/20 text-amber-300 border-amber-400/40",
+                A: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+                B: "bg-sky-500/20 text-sky-300 border-sky-500/40",
+                C: "bg-slate-700/60 text-slate-300 border-slate-600/50",
+                D: "bg-rose-500/20 text-rose-300 border-rose-500/40"
+            };
+            const label = t === "S" ? "★ S" : (t === "D" ? "⚠ D" : t);
+            return `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${styles[t] || styles.B}">${label}</span>`;
+        }
+
+        function isBodyweightExercise(ex) {
+            if (!ex) return false;
+            const name = (ex.nombre || "").toLowerCase();
+            const eq = (ex.equipo || "").toLowerCase();
+            const varStr = (ex.variante || "").toLowerCase();
+            if (name.includes("con peso") || eq.includes("lastre") || varStr.includes("lastrado")) return false;
+            return eq === "peso corporal" || eq === "peso corporal libre";
+        }
+
+        function loadState() {
+            try {
+                const rawSub = localStorage.getItem(STORAGE_KEYS.SUB_MUSCLES);
+                subMuscles = rawSub ? JSON.parse(rawSub) : [...DEFAULT_SUB_MUSCLE_GROUPS];
+                if (!Array.isArray(subMuscles) || subMuscles.length === 0) subMuscles = [...DEFAULT_SUB_MUSCLE_GROUPS];
+
+                const rawCat = localStorage.getItem(STORAGE_KEYS.CATALOG);
+                EXERCISES_CATALOG = rawCat ? JSON.parse(rawCat) : JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+                if (!Array.isArray(EXERCISES_CATALOG) || EXERCISES_CATALOG.length === 0) {
+                    EXERCISES_CATALOG = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+                }
+
+                const rawGyms = localStorage.getItem(STORAGE_KEYS.GYMS);
+                gyms = rawGyms ? JSON.parse(rawGyms) : JSON.parse(JSON.stringify(DEFAULT_GYMS));
+                if (!Array.isArray(gyms) || gyms.length === 0) gyms = JSON.parse(JSON.stringify(DEFAULT_GYMS));
+
+                activeGymId = localStorage.getItem(STORAGE_KEYS.ACTIVE_GYM) || gyms[0].id;
+                if (!gyms.some(g => g.id === activeGymId)) activeGymId = gyms[0].id;
+
+                const rawRoutines = localStorage.getItem(STORAGE_KEYS.ROUTINES);
+                routines = rawRoutines ? JSON.parse(rawRoutines) : JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
+                if (!Array.isArray(routines) || routines.length === 0) {
+                    routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
+                }
+
+                activeRoutineId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ROUTINE) || routines[0].id;
+                if (!routines.some(r => r.id === activeRoutineId)) activeRoutineId = routines[0].id;
+
+                const rawLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+                workoutLogs = rawLogs ? JSON.parse(rawLogs) : [];
+                if (!Array.isArray(workoutLogs)) workoutLogs = [];
+            } catch (e) {
+                subMuscles = [...DEFAULT_SUB_MUSCLE_GROUPS];
+                EXERCISES_CATALOG = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+                gyms = JSON.parse(JSON.stringify(DEFAULT_GYMS));
+                activeGymId = gyms[0].id;
+                routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
+                activeRoutineId = routines[0].id;
+                workoutLogs = [];
+            }
+        }
+
         function initApp() {
             populateStaticGroupSelectors();
             loadState();
@@ -1121,111 +1240,11 @@
                 statsMuscleSel.innerHTML = `<option value="ALL">Todos los grupos</option>` +
                     MAIN_MUSCLE_GROUPS.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
             }
-        }
 
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return "";
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        function isBodyweightExercise(ex) {
-            if (!ex) return false;
-            const name = (ex.nombre || "").toLowerCase();
-            const eq = (ex.equipo || "").toLowerCase();
-            const varStr = (ex.variante || "").toLowerCase();
-            if (name.includes("con peso") || eq.includes("lastre") || varStr.includes("lastrado")) return false;
-            return eq === "peso corporal" || eq === "peso corporal libre" || ex.id === "abs_03";
-        }
-
-        function getTierBadgeHTML(tier) {
-            const t = (tier || "B").toUpperCase();
-            const styles = {
-                S: "bg-amber-400/20 text-amber-300 border-amber-400/40",
-                A: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-                B: "bg-sky-500/20 text-sky-300 border-sky-500/40",
-                C: "bg-slate-700/60 text-slate-300 border-slate-600/50",
-                D: "bg-rose-500/20 text-rose-300 border-rose-500/40"
-            };
-            const label = t === "S" ? "★ S" : (t === "D" ? "⚠ D" : t);
-            return `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${styles[t] || styles.B}">${label}</span>`;
-        }
-
-        function loadState() {
-            try {
-                const savedSubs = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUB_MUSCLES))
-                    || JSON.parse(localStorage.getItem("gymlog_submuscles_v3"));
-
-                if (Array.isArray(savedSubs) && savedSubs.length > 0) {
-                    const migratedSubs = savedSubs.map(migrateSubMuscleName);
-                    DEFAULT_SUB_MUSCLE_GROUPS.forEach(defSub => {
-                        if (!migratedSubs.includes(defSub)) migratedSubs.push(defSub);
-                    });
-                    subMuscles = [...new Set(migratedSubs)];
-                } else {
-                    subMuscles = [...DEFAULT_SUB_MUSCLE_GROUPS];
-                }
-
-                const savedCatalog = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATALOG))
-                    || JSON.parse(localStorage.getItem("gymlog_catalog_v2"));
-                EXERCISES_CATALOG = (savedCatalog && savedCatalog.length > 0)
-                    ? savedCatalog
-                    : JSON.parse(JSON.stringify(DEFAULT_CATALOG));
-
-                const defaultMap = new Map(DEFAULT_CATALOG.map(d => [d.id, d]));
-                EXERCISES_CATALOG.forEach(item => {
-                    const def = defaultMap.get(item.id);
-                    if (def) {
-                        item.grupo_muscular = def.grupo_muscular;
-                        item.musculos_principales = [...def.musculos_principales];
-                        item.musculos_secundarios = [...def.musculos_secundarios];
-                        if (!item.tier && def.tier) item.tier = def.tier;
-                        if (item.id === "esp_01") {
-                            item.equipo = "Peso Corporal + Lastre";
-                            item.variante = "Lastrado";
-                        }
-                    } else {
-                        item.grupo_muscular = migrateMainGroupName(item.grupo_muscular, item.nombre);
-                        if (Array.isArray(item.musculos_principales)) {
-                            item.musculos_principales = [...new Set(item.musculos_principales.map(migrateSubMuscleName))];
-                        }
-                        if (Array.isArray(item.musculos_secundarios)) {
-                            item.musculos_secundarios = [...new Set(item.musculos_secundarios.map(migrateSubMuscleName))];
-                        }
-                    }
-                });
-
-                gyms = JSON.parse(localStorage.getItem(STORAGE_KEYS.GYMS)) || JSON.parse(JSON.stringify(DEFAULT_GYMS));
-                activeGymId = localStorage.getItem(STORAGE_KEYS.ACTIVE_GYM) || gyms[0].id;
-                routines = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROUTINES)) || JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
-                activeRoutineId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ROUTINE) || (routines[0] ? routines[0].id : null);
-
-                const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
-                if (savedLogs) {
-                    workoutLogs = JSON.parse(savedLogs);
-                } else {
-                    workoutLogs = [{
-                        id: "log_init_1",
-                        date: getTodayISO(),
-                        gymId: "gym_1",
-                        exerciseId: "esp_01",
-                        sets: [{ p: 60, r: 12 }, { p: 60, r: 12 }, { p: 60, r: 10 }, { p: 60, r: 8 }]
-                    }];
-                    localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(workoutLogs));
-                }
-
-                persistAll();
-            } catch (e) {
-                console.error("Error cargando estado:", e);
-                subMuscles = [...DEFAULT_SUB_MUSCLE_GROUPS];
-                EXERCISES_CATALOG = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
-                gyms = JSON.parse(JSON.stringify(DEFAULT_GYMS));
-                routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
-                workoutLogs = [];
+            const histMuscleSel = document.getElementById("filterHistoryMuscle");
+            if (histMuscleSel) {
+                histMuscleSel.innerHTML = `<option value="ALL">Todos los grupos</option>` +
+                    MAIN_MUSCLE_GROUPS.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
             }
         }
 
@@ -1461,14 +1480,13 @@
                         <div onclick="openWorkoutModal('${ex.id}')" class="min-w-0 flex-1 cursor-pointer">
                             <div class="flex items-center gap-1.5 mb-0.5">
                                 ${getTierBadgeHTML(ex.tier)}
-                                ${doneToday ? `<span class="text-[10px] font-bold text-emerald-400 flex items-center gap-0.5"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Hecho hoy</span>` : ""}
+                                ${doneToday ? `<span class="text-emerald-400 inline-flex items-center" title="Hecho hoy"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>` : ""}
                             </div>
                             <h3 class="text-base font-bold text-white hover:text-emerald-400 transition truncate">${escapeHtml(ex.nombre)}</h3>
                             <p class="text-xs text-slate-400 mt-0.5 truncate">${escapeHtml(meta)}</p>
                         </div>
-                        <button onclick="openSwapModal(${idx}, false)" class="shrink-0 text-[11px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5 rounded-xl flex items-center gap-1 active:scale-95 transition" title="Máquina ocupada: cambiar por alternativo">
-                            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
-                            Alternativo
+                        <button onclick="openSwapModal(${idx}, false)" class="shrink-0 w-8 h-8 rounded-xl flex items-center justify-center bg-amber-500/10 border border-amber-500/20 text-amber-400 hover:bg-amber-500/20 active:scale-95 transition" title="Máquina ocupada: cambiar por alternativo">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
                         </button>
                     </div>
                     <div onclick="openWorkoutModal('${ex.id}')" class="pt-2.5 border-t border-slate-800/70 flex items-center justify-between gap-2 cursor-pointer">
@@ -1484,8 +1502,8 @@
                                 <span class="font-mono text-xs font-medium ${prevLog ? "text-slate-300" : "text-slate-500"} truncate">${prevStr}${prevLog ? ` <span class="text-[10px] text-slate-500">(${prevLog.date})</span>` : ""}</span>
                             </div>
                         </div>
-                        <span class="text-xs font-bold ${doneToday ? "text-slate-300" : "text-emerald-400"} shrink-0 flex items-center gap-0.5">
-                            ${doneToday ? "Editar" : "Cargar"} <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        <span class="shrink-0 w-8 h-8 rounded-xl flex items-center justify-center border transition ${doneToday ? "bg-slate-800/90 border-slate-700/80 text-slate-200 hover:text-white" : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25"}" title="${doneToday ? "Editar" : "Cargar"}">
+                            <i data-lucide="${doneToday ? "pencil" : "plus"}" class="w-4 h-4"></i>
                         </span>
                     </div>
                 </article>`;
@@ -1942,6 +1960,8 @@
         function openDateFilterModal() {
             document.getElementById("filterDateFrom").value = historyDateFrom;
             document.getElementById("filterDateTo").value = historyDateTo;
+            const muscleSel = document.getElementById("filterHistoryMuscle");
+            if (muscleSel) muscleSel.value = historyMuscleFilter || "ALL";
             document.querySelectorAll(".quick-date-btn").forEach(btn => {
                 const isActive = btn.dataset.quick === historyQuickMode;
                 btn.className = isActive
@@ -1961,6 +1981,8 @@
             const offset = today.getTimezoneOffset() * 60000;
             const toLocalISO = (d) => new Date(d.getTime() - offset).toISOString().split("T")[0];
             historyQuickMode = mode;
+            const muscleSel = document.getElementById("filterHistoryMuscle");
+            if (muscleSel) historyMuscleFilter = muscleSel.value || "ALL";
 
             if (mode === "today") {
                 const iso = toLocalISO(today);
@@ -1991,6 +2013,8 @@
             historyQuickMode = "";
             historyDateFrom = document.getElementById("filterDateFrom").value;
             historyDateTo = document.getElementById("filterDateTo").value;
+            const muscleSel = document.getElementById("filterHistoryMuscle");
+            if (muscleSel) historyMuscleFilter = muscleSel.value || "ALL";
             closeDateFilterModal();
             renderHistoryView();
         }
@@ -1999,6 +2023,7 @@
             historyQuickMode = "";
             historyDateFrom = "";
             historyDateTo = "";
+            historyMuscleFilter = "ALL";
             renderHistoryView();
         }
 
@@ -2011,7 +2036,7 @@
             const relevantLogs = workoutLogs.filter(l => filterMode === "all" || l.gymId === activeGymId);
             const usedIds = new Set(relevantLogs.map(l => l.exerciseId));
             const exercises = EXERCISES_CATALOG
-                .filter(e => usedIds.has(e.id))
+                .filter(e => usedIds.has(e.id) && (historyMuscleFilter === "ALL" || e.grupo_muscular === historyMuscleFilter))
                 .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 
             sel.innerHTML = `<option value="ALL">Todos los ejercicios (${exercises.length})</option>` +
@@ -2034,8 +2059,9 @@
                     if (exerciseFilter !== "ALL" && l.exerciseId !== exerciseFilter) return false;
                     if (historyDateFrom && l.date < historyDateFrom) return false;
                     if (historyDateTo && l.date > historyDateTo) return false;
+                    const ex = EXERCISES_CATALOG.find(e => e.id === l.exerciseId);
+                    if (historyMuscleFilter !== "ALL" && ex?.grupo_muscular !== historyMuscleFilter) return false;
                     if (searchQ) {
-                        const ex = EXERCISES_CATALOG.find(e => e.id === l.exerciseId);
                         const hay = normalizeSearchText(`${ex?.nombre || ""} ${ex?.grupo_muscular || ""} ${l.note || ""}`);
                         if (!hay.includes(searchQ)) return false;
                     }
@@ -2050,13 +2076,20 @@
             populateHistoryExerciseFilter();
 
             const hasDateFilter = Boolean(historyDateFrom || historyDateTo);
-            document.getElementById("dateFilterDot").classList.toggle("hidden", !hasDateFilter);
+            const hasMuscleFilter = historyMuscleFilter && historyMuscleFilter !== "ALL";
+            const hasAnyFilter = hasDateFilter || hasMuscleFilter;
+            document.getElementById("dateFilterDot").classList.toggle("hidden", !hasAnyFilter);
             const banner = document.getElementById("activeDateFilterBanner");
-            if (hasDateFilter) {
+            if (hasAnyFilter) {
                 banner.classList.remove("hidden");
-                const fromTxt = historyDateFrom || "Inicio";
-                const toTxt = historyDateTo || "Hoy";
-                document.getElementById("activeDateFilterText").textContent = fromTxt === toTxt ? `Fecha: ${fromTxt}` : `${fromTxt} al ${toTxt}`;
+                const parts = [];
+                if (hasMuscleFilter) parts.push(`Grupo: ${historyMuscleFilter}`);
+                if (hasDateFilter) {
+                    const fromTxt = historyDateFrom || "Inicio";
+                    const toTxt = historyDateTo || "Hoy";
+                    parts.push(fromTxt === toTxt ? `Fecha: ${fromTxt}` : `${fromTxt} al ${toTxt}`);
+                }
+                document.getElementById("activeDateFilterText").textContent = parts.join(" • ");
             } else {
                 banner.classList.add("hidden");
             }
